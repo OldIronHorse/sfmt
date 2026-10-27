@@ -43,7 +43,7 @@ Fmt := {}.{
                             |> Str.join_with("")
                     Center => {
                         n = spec.width - gs.len()
-                        l = n.div_ceil_by(2)
+                        l = n.div_floor_by(2)
                         r = n - l
                         left = fs.repeat(l.div_ceil_by(fs.len())).join().take_last(l)
                         right = fs.repeat(r.div_ceil_by(fs.len())).join().take_first(r)
@@ -282,8 +282,12 @@ expect Fmt.pad(Fmt.int, { width: 10, align: Left })(1234) == "1234      "
 expect Fmt.pad(Fmt.int, { width: 10, fill: "#", align: Left })(1234) == "1234######"
 expect Fmt.pad(Fmt.int, { width: 11, fill: "|#", align: Left })(1234) == "1234|#|#|#|"
 expect Fmt.pad(Fmt.int, { width: 10, align: Center })(1234) == "   1234   "
-expect Fmt.pad(Fmt.int, { width: 11, align: Center })(1234) == "    1234   "
-expect Fmt.pad(Fmt.int, { width: 5, fill: "|#", align: Center })(1234) == "#1234"
+expect Fmt.pad(Fmt.int, { width: 11, align: Center })(1234) == "   1234    "
+expect Fmt.pad(Fmt.int, { width: 5, fill: "|#", align: Center })(1234) == "1234|"
+
+expect Fmt.pad(Fmt.str, { width: 8, align: Center })("three") == " three  "
+
+expect Fmt.fit(Fmt.str, { width: 8, align: Center })("three") == " three  "
 
 expect {
     Item : { price: Dec }
@@ -320,7 +324,7 @@ expect Fmt.num({dp: 2, sign: Fmt.accounting })(1234.5678) == " 1234.57 "
 expect Fmt.num({dp: 2, sign: Fmt.accounting })(-1234.5678) == "(1234.57)"
 expect Fmt.num({dp: 2, sign: Fmt.accounting, separators: { group_sep: "," } })(-1234.5) == "(1,234.50)"
 expect Fmt.num({dp: 2, sign: Fmt.accounting, separators: { group_sep: "," } })(1234.5) == " 1,234.50 "
-expect Fmt.num({dp: 2, width: 10, align: Center})(1234.5678) == "  1234.57 "
+expect Fmt.num({dp: 2, width: 10, align: Center})(1234.5678) == " 1234.57  "
 expect "${Fmt.num({dp: 2})(0.75432 * 100)}%" == "75.43%" # this is better than a Fmt.percent function, I think
 
 expect {
@@ -353,7 +357,7 @@ expect Fmt.trunc(Fmt.str, { width: 3, ellipsis: "----" })("abcdef") == "---"
 
 expect (Fmt.str |> Fmt.fit({ width: 11 }))("saucepan") == "saucepan   "
 expect (Fmt.str |> Fmt.fit({ width: 11, align: Right }))("saucepan") == "   saucepan"
-expect (Fmt.str |> Fmt.fit({ width: 11, align: Center }))("saucepan") == "  saucepan "
+expect (Fmt.str |> Fmt.fit({ width: 11, align: Center }))("saucepan") == " saucepan  "
 expect (Fmt.str |> Fmt.fit({ width: 4 }))("saucepan") == "sau…"
 expect (Fmt.str |> Fmt.fit({ width: 4, align: Right }))("saucepan") == "…pan"
 expect (Fmt.str |> Fmt.fit({ width: 4, align: Center }))("saucepan") == "…ce…"

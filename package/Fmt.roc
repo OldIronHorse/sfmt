@@ -272,18 +272,18 @@ expect Fmt.fixed(0)(-12.4) == "-12"
 expect Fmt.fixed(2)(-0.001) == "0.00"
 expect (Fmt.fixed(2) |> Fmt.pad({ width: 10, align: Right }))(12.3456) == "     12.35"
 expect (Fmt.fixed(2) |> Fmt.pad({ width: 3, align: Right }))(12.3456) == "12.35"
-expect Fmt.int(123) == "123"
-expect (Fmt.int |> Fmt.pad({ width: 10, align: Right }))(1234) == "      1234"
-expect Fmt.pad(Fmt.int, { width: 10, align: Right, fill: "#" })(1234) == "######1234"
-expect Fmt.pad(Fmt.int, { width: 10, align: Right, fill: "" })(1234) == "      1234"
-expect Fmt.pad(Fmt.int, { width: 11, align: Right, fill: "|#" })(1234) == "#|#|#|#1234"
-expect Fmt.pad(Fmt.int, { width: 7, align: Right, fill: "0" })(-1234) == "00-1234" # padding is external to the number representation
-expect Fmt.pad(Fmt.int, { width: 10, align: Left })(1234) == "1234      "
-expect Fmt.pad(Fmt.int, { width: 10, fill: "#", align: Left })(1234) == "1234######"
-expect Fmt.pad(Fmt.int, { width: 11, fill: "|#", align: Left })(1234) == "1234|#|#|#|"
-expect Fmt.pad(Fmt.int, { width: 10, align: Center })(1234) == "   1234   "
-expect Fmt.pad(Fmt.int, { width: 11, align: Center })(1234) == "   1234    "
-expect Fmt.pad(Fmt.int, { width: 5, fill: "|#", align: Center })(1234) == "1234|"
+expect Fmt.int(123.U64) == "123"
+expect (Fmt.int |> Fmt.pad({ width: 10, align: Right }))(1234.I64) == "      1234"
+expect Fmt.pad(Fmt.int, { width: 10, align: Right, fill: "#" })(1234.I64) == "######1234"
+expect Fmt.pad(Fmt.int, { width: 10, align: Right, fill: "" })(1234.I64) == "      1234"
+expect Fmt.pad(Fmt.int, { width: 11, align: Right, fill: "|#" })(1234.I64) == "#|#|#|#1234"
+expect Fmt.pad(Fmt.int, { width: 7, align: Right, fill: "0" })(-1234.I64) == "00-1234" # padding is external to the number representation
+expect Fmt.pad(Fmt.int, { width: 10, align: Left })(1234.I64) == "1234      "
+expect Fmt.pad(Fmt.int, { width: 10, fill: "#", align: Left })(1234.I64) == "1234######"
+expect Fmt.pad(Fmt.int, { width: 11, fill: "|#", align: Left })(1234.I64) == "1234|#|#|#|"
+expect Fmt.pad(Fmt.int, { width: 10, align: Center })(1234.I64) == "   1234   "
+expect Fmt.pad(Fmt.int, { width: 11, align: Center })(1234.I64) == "   1234    "
+expect Fmt.pad(Fmt.int, { width: 5, fill: "|#", align: Center })(1234.I64) == "1234|"
 
 expect Fmt.pad(Fmt.str, { width: 8, align: Center })("three") == " three  "
 
@@ -295,15 +295,15 @@ expect {
     (Fmt.fixed(2) |> Fmt.map(|p| p.price))(i) == "12.50"
 }
 
-expect Fmt.sign(Fmt.int, Fmt.neg_only)(12) == "12"
-expect Fmt.sign(Fmt.int, Fmt.neg_only)(-12) == "-12"
-expect Fmt.sign(Fmt.int, Fmt.always)(12) == "+12"
-expect Fmt.sign(Fmt.int, Fmt.always)(-12) == "-12"
-expect Fmt.sign(Fmt.int, Fmt.accounting)(12) == " 12 "
-expect (Fmt.int |> Fmt.sign(Fmt.accounting))(-12) == "(12)"
+expect Fmt.sign(Fmt.int, Fmt.neg_only)(12.I64) == "12"
+expect Fmt.sign(Fmt.int, Fmt.neg_only)(-12.I64) == "-12"
+expect Fmt.sign(Fmt.int, Fmt.always)(12.I64) == "+12"
+expect Fmt.sign(Fmt.int, Fmt.always)(-12.I64) == "-12"
+expect Fmt.sign(Fmt.int, Fmt.accounting)(12.I64) == " 12 "
+expect (Fmt.int |> Fmt.sign(Fmt.accounting))(-12.I64) == "(12)"
 
-expect (Fmt.int |> Fmt.separators({}))(12345) == "12345"
-expect Fmt.separators(Fmt.int, {})(-12345) == "-12345"
+expect (Fmt.int |> Fmt.separators({}))(12345.I64) == "12345"
+expect Fmt.separators(Fmt.int, {})(-12345.I64) == "-12345"
 expect Fmt.separators(Fmt.fixed(2), {})(12345.6789) == "12345.68"
 expect Fmt.separators(Fmt.fixed(2), {})(-12345.6789) == "-12345.68"
 
@@ -329,7 +329,7 @@ expect "${Fmt.num({dp: 2})(0.75432 * 100)}%" == "75.43%" # this is better than a
 
 expect {
     actual = [
-        { desc: "saucepan", price: 15.25, quantity: 3 },
+        { desc: "saucepan", price: 15.25, quantity: 3.U64 },
         { desc: "fryingpan", price: 20.25, quantity: 2 },
         { desc: "discount", price: -50, quantity: 1 },
         { desc: "a really long description", price: 0.5, quantity: 1_000_000 },
@@ -364,6 +364,6 @@ expect (Fmt.str |> Fmt.fit({ width: 4, align: Center }))("saucepan") == "…ce�
 expect (Fmt.str |> Fmt.fit({ width: 7, align: Center }))("saucepan") == "…ucepan"
 expect (Fmt.str |> Fmt.fit({ width: 8, align: Center }))("saucepan") == "saucepan"
 
-expect (Fmt.int |> Fmt.overflow({ width: 10 }))(1_000_000) == "1000000"
-expect (Fmt.int |> Fmt.overflow({ width: 5 }))(1_000_000) == "#####"
-expect (Fmt.int |> Fmt.overflow({ width: 5, mark: "<>" }))(1_000_000) == "<><><"
+expect (Fmt.int |> Fmt.overflow({ width: 10 }))(1_000_000.U64) == "1000000"
+expect (Fmt.int |> Fmt.overflow({ width: 5 }))(1_000_000.U64) == "#####"
+expect (Fmt.int |> Fmt.overflow({ width: 5, mark: "<>" }))(1_000_000.U64) == "<><><"
